@@ -1,0 +1,29 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<stats stat_object_definition_id="e2a8d59b-0e34-4a7c-bf5f-db7a2bb34cde">
+  <stat_objects>
+    <stat_object is_substat="false">
+      <fields>
+        <field name="UUID" type="IdTableFieldDefinition" value="fbaaaee1-e4f9-4aa2-9549-3afd7e85e583" />
+        <field name="Name" type="NameTableFieldDefinition" value="QUARIS_LA2RDF_PROC_ReadyToMoveOn_Failed" />
+        <field name="DisplayName" type="TranslatedStringTableFieldDefinition" handle="hafa9874dg635eg157ag0520g89e71c0d22ae" version="1" />
+        <field name="StatusPropertyFlags" type="EnumerationListTableFieldDefinition" value="ApplyToDead;IgnoreResting" enumeration_type_name="StatusPropertyFlags" version="1" />
+      </fields>
+    </stat_object>
+    <stat_object is_substat="false">
+      <fields>
+        <field name="UUID" type="IdTableFieldDefinition" value="c57747ea-1e7d-4501-9b14-15d1e7da181b" />
+        <field name="Name" type="NameTableFieldDefinition" value="QUARIS_LA2RDF_PROC_StateCleared_Defeated" />
+        <field name="DisplayName" type="TranslatedStringTableFieldDefinition" handle="hf2c0fc61g302eg5aa5g0203gc9593b4613d6" version="1" />
+        <field name="StatusPropertyFlags" type="EnumerationListTableFieldDefinition" value="ApplyToDead;IgnoreResting" enumeration_type_name="StatusPropertyFlags" version="1" />
+      </fields>
+    </stat_object>
+    <stat_object is_substat="false">
+      <fields>
+        <field name="UUID" type="IdTableFieldDefinition" value="db7407d8-89a6-4b20-8389-a63a65aed7f3" />
+        <field name="Name" type="NameTableFieldDefinition" value="QUARIS_LA2RDF_WentOnStage" />
+        <field name="DisplayName" type="TranslatedStringTableFieldDefinition" handle="h39f61734gdd54gc514gb424gb24185c15e05" version="1" />
+        <field name="StatusPropertyFlags" type="EnumerationListTableFieldDefinition" value="ApplyToDead;IgnoreResting" enumeration_type_name="StatusPropertyFlags" version="1" />
+      </fields>
+    </stat_object>
+  </stat_objects>
+</stats>
