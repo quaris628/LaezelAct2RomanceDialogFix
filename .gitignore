@@ -8,3 +8,9 @@
 # Whitelist everything else
 !.gitignore
 **/.gitignore
+
+!Projects/QuarisLaezelAct2RomanceDialogFix_3b673616-6018-2bea-17b3-6b030dd6a6bd/**
+!Editor/Mods/QuarisLaezelAct2RomanceDialogFix_3b673616-6018-2bea-17b3-6b030dd6a6bd/**
+!Mods/QuarisLaezelAct2RomanceDialogFix_3b673616-6018-2bea-17b3-6b030dd6a6bd/**
+!Public/QuarisLaezelAct2RomanceDialogFix_3b673616-6018-2bea-17b3-6b030dd6a6bd/**
+!Generated/Public/QuarisLaezelAct2RomanceDialogFix_3b673616-6018-2bea-17b3-6b030dd6a6bd/**
