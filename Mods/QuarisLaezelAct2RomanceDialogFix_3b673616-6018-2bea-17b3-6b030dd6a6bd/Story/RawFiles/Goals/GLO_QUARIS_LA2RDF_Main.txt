@@ -6,10 +6,11 @@ KBSECTION
 // Listen for dialog failing to queue up b/c Lae'zel was defeated
 PROC
 PROC_ReadyToMoveOn_Failed((CHARACTER)S_Player_Laezel_58a69333-40bf-8358-1d17-fff240d7fb12, "ORI_Laezel_Romance2_ReadyToStartAfterDuel")
-AND
-DB_Defeated((CHARACTER)S_Player_Laezel_58a69333-40bf-8358-1d17-fff240d7fb12)
+//AND
+//DB_Defeated((CHARACTER)S_Player_Laezel_58a69333-40bf-8358-1d17-fff240d7fb12)
 THEN
 DB_QUARIS_LA2RDF_LaezelDefeatedAfterDuel(1);
+ApplyStatus((CHARACTER)S_Player_Laezel_58a69333-40bf-8358-1d17-fff240d7fb12, "COL_RESONANCESTONE_BUFF", 12.0);
 
 PROC
 PROC_LongRest()
@@ -24,6 +25,18 @@ DB_QUARIS_LA2RDF_LaezelDefeatedAfterDuel(1)
 THEN
 // Try queueing up the dialog again
 NOT DB_QUARIS_LA2RDF_LaezelDefeatedAfterDuel(1);
+ApplyStatus((CHARACTER)S_Player_Laezel_58a69333-40bf-8358-1d17-fff240d7fb12, "LOW_ROLAN_MAGE_ARMOR", 12.0);
+PROC_NotifyWhenReadyToMoveOn((CHARACTER)S_Player_Laezel_58a69333-40bf-8358-1d17-fff240d7fb12, "ORI_Laezel_Romance2_ReadyToStartAfterDuel");
+
+// If Lae'zel moves back on-stage after the dialog failed to queue (but before long resting)
+IF
+WentOnStage((CHARACTER)S_Player_Laezel_58a69333-40bf-8358-1d17-fff240d7fb12, 1)
+AND
+DB_QUARIS_LA2RDF_LaezelDefeatedAfterDuel(1)
+THEN
+// Try queueing up the dialog again
+NOT DB_QUARIS_LA2RDF_LaezelDefeatedAfterDuel(1);
+ApplyStatus((CHARACTER)S_Player_Laezel_58a69333-40bf-8358-1d17-fff240d7fb12, "SCL_MOONSHIELD", 12.0);
 PROC_NotifyWhenReadyToMoveOn((CHARACTER)S_Player_Laezel_58a69333-40bf-8358-1d17-fff240d7fb12, "ORI_Laezel_Romance2_ReadyToStartAfterDuel");
 EXITSECTION
 
