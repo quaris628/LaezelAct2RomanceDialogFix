@@ -1,0 +1,30 @@
+Version 1
+SubGoalCombiner SGC_AND
+INITSECTION
+DB_QUARIS_LA2RDF_LaezelDefeatedAfterDuel(0);
+KBSECTION
+// Listen for dialog failing to queue up b/c Lae'zel was defeated
+PROC
+PROC_ReadyToMoveOn_Failed((CHARACTER)S_Player_Laezel_58a69333-40bf-8358-1d17-fff240d7fb12, "ORI_Laezel_Romance2_ReadyToStartAfterDuel")
+AND
+DB_Defeated((CHARACTER)S_Player_Laezel_58a69333-40bf-8358-1d17-fff240d7fb12)
+THEN
+DB_QUARIS_LA2RDF_LaezelDefeatedAfterDuel(1);
+
+PROC
+PROC_LongRest()
+THEN
+NOT DB_QUARIS_LA2RDF_LaezelDefeatedAfterDuel(1);
+
+// If Lae'zel gets un-defeated after the dialog failed to queue (but before long resting)
+PROC
+PROC_StateCleared_Defeated((CHARACTER)S_Player_Laezel_58a69333-40bf-8358-1d17-fff240d7fb12)
+AND
+DB_QUARIS_LA2RDF_LaezelDefeatedAfterDuel(1)
+THEN
+// Try queueing up the dialog again
+NOT DB_QUARIS_LA2RDF_LaezelDefeatedAfterDuel(1);
+PROC_NotifyWhenReadyToMoveOn((CHARACTER)S_Player_Laezel_58a69333-40bf-8358-1d17-fff240d7fb12, "ORI_Laezel_Romance2_ReadyToStartAfterDuel");
+EXITSECTION
+
+ENDEXITSECTION

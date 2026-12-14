@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<save>
+    <version major="4" minor="8" revision="0" build="500"/>
+    <region id="MetaData">
+        <node id="root">
+            <attribute id="GameProject" type="LSString" value=""/>
+            <attribute id="Module" type="LSString" value="3b673616-6018-2bea-17b3-6b030dd6a6bd"/>
+            <attribute id="Name" type="LSString" value="QuarisLaezelAct2RomanceDialogFix"/>
+            <attribute id="UUID" type="LSString" value="d2207b81-6b0d-492c-cc0c-87567ea1edd5"/>
+            <attribute id="UpdatedDependencies" type="bool" value="true"/>
+            <children>
+                <node id="Categories"/>
+            </children>
+        </node>
+    </region>
+</save>
