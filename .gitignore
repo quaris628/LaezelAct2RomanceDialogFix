@@ -14,3 +14,11 @@
 !Mods/QuarisLaezelAct2RomanceDialogFix_3b673616-6018-2bea-17b3-6b030dd6a6bd/**
 !Public/QuarisLaezelAct2RomanceDialogFix_3b673616-6018-2bea-17b3-6b030dd6a6bd/**
 !Generated/Public/QuarisLaezelAct2RomanceDialogFix_3b673616-6018-2bea-17b3-6b030dd6a6bd/**
+
+# Except blacklist these
+# (They do not have to be included in the .pak)
+Mods/*/Story/goals.raw
+Mods/*/Story/log.txt
+Mods/*/Story/story.div
+Mods/*/Story/story.div.osi
+Mods/*/Story/story_ac.dat
