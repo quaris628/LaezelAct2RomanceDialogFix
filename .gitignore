@@ -1,0 +1,10 @@
+# Ignore everything
+/**
+# But descend into directories
+# (Explanation and credit: https://jasonstitt.com/gitignore-whitelisting-patterns )
+!**/
+
+
+# Whitelist everything else
+!.gitignore
+**/.gitignore
