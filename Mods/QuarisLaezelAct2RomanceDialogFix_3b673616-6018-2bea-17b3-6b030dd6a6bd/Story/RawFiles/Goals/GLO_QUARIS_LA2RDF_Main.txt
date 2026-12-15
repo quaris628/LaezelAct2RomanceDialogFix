@@ -1,50 +1,136 @@
 Version 1
 SubGoalCombiner SGC_AND
 INITSECTION
-//DB_QUARIS_LA2RDF_LaezelDefeatedAfterDuel(0);
+
 KBSECTION
-// Listen for dialog failing to queue up b/c Lae'zel was defeated
-/*
-PROC
-PROC_ReadyToMoveOn_Failed((CHARACTER)S_Player_Laezel_58a69333-40bf-8358-1d17-fff240d7fb12, "ORI_Laezel_Romance2_ReadyToStartAfterDuel")
-THEN
-DB_QUARIS_LA2RDF_LaezelDefeatedAfterDuel(1);
-ApplyStatus((CHARACTER)S_Player_Laezel_58a69333-40bf-8358-1d17-fff240d7fb12, "QUARIS_LA2RDF_PROC_ReadyToMoveOn_Failed", -1.0);
+// This script changes how Lae'zel's act 2 romance duel ends,
+// to try to ensure that her end-of-duel dialog is not skipped.
 
-PROC
-PROC_LongRest()
-THEN
-NOT DB_QUARIS_LA2RDF_LaezelDefeatedAfterDuel(1);
-
-// If Lae'zel gets un-defeated after the dialog failed to queue (but before long resting)
-PROC
-PROC_StateCleared_Defeated((CHARACTER)S_Player_Laezel_58a69333-40bf-8358-1d17-fff240d7fb12)
-AND
-DB_QUARIS_LA2RDF_LaezelDefeatedAfterDuel(1)
-THEN
-// Try queueing up the dialog again
-NOT DB_QUARIS_LA2RDF_LaezelDefeatedAfterDuel(1);
-ApplyStatus((CHARACTER)S_Player_Laezel_58a69333-40bf-8358-1d17-fff240d7fb12, "QUARIS_LA2RDF_PROC_StateCleared_Defeated", -1.0);
-PROC_NotifyWhenReadyToMoveOn((CHARACTER)S_Player_Laezel_58a69333-40bf-8358-1d17-fff240d7fb12, "ORI_Laezel_Romance2_ReadyToStartAfterDuel");
-
-// If Lae'zel moves back on-stage after the dialog failed to queue (but before long resting)
+// This prevents the vanilla duel-finished code from running
 IF
-WentOnStage((CHARACTER)S_Player_Laezel_58a69333-40bf-8358-1d17-fff240d7fb12, 1)
+DB_Camp_LaezelRomance2(1)
 AND
-DB_QUARIS_LA2RDF_LaezelDefeatedAfterDuel(1)
+QRY_OnlyOnce("CAMP_Laezel_Romance2_DuelFinished")
 THEN
-// Try queueing up the dialog again
-NOT DB_QUARIS_LA2RDF_LaezelDefeatedAfterDuel(1);
-ApplyStatus((CHARACTER)S_Player_Laezel_58a69333-40bf-8358-1d17-fff240d7fb12, "QUARIS_LA2RDF_WentOnStage", -1.0);
-PROC_NotifyWhenReadyToMoveOn((CHARACTER)S_Player_Laezel_58a69333-40bf-8358-1d17-fff240d7fb12, "ORI_Laezel_Romance2_ReadyToStartAfterDuel");
-*/
+DB_NOOP(1);
+
+// The below code is a modified copy of vanilla code from GLO_Origin_Laezel_PostEA
+// Nontrivial deviations from vanilla are noted with comments
+
+IF
+HitpointsChanged(_Avatar, _Percentage)
+AND
+DB_ORI_Laezel_Romance2_AvatarOpponent((CHARACTER)_Avatar)
+AND
+DB_CAMP_Laezel_Romance2_DuelOngoing(1)
+AND
+_Percentage <= 20.0
+AND
+QRY_OnlyOnce("QUARIS_LA2RDF_CAMP_Laezel_Romance2_DuelFinished")
+THEN
+// This part is different from the vanilla script
+// This new delay should allow multiattacks, some damage riders, etc to resolve themselves
+RealtimeObjectTimerLaunch(_Avatar, "QUARIS_LA2RDF_DuelWonByLaezel_DelayFinish", 1000);
+
+IF
+ObjectTimerFinished(_Avatar, "QUARIS_LA2RDF_DuelWonByLaezel_DelayFinish")
+THEN
+SetHitpoints(_Avatar, 1);
+PROC_QUARIS_LA2RDF_CAMP_Laezel_Romance2_DuelFinished();
+
+IF
+HitpointsChanged(S_Player_Laezel_58a69333-40bf-8358-1d17-fff240d7fb12, _Percentage)
+AND
+DB_CAMP_Laezel_Romance2_DuelOngoing(1)
+AND
+_Percentage <= 20.0
+AND
+DB_ORI_Laezel_Romance2_AvatarOpponent(_Avatar)
+AND
+QRY_OnlyOnce("QUARIS_LA2RDF_CAMP_Laezel_Romance2_DuelFinished")
+THEN
+SetFlag((FLAG)CAMP_Laezel_Romance2_Event_WonDuel_be40f533-843e-4d5b-9aef-0dc54eab1b5c, _Avatar);
+// This part is different from the vanilla script
+// This new delay should allow multiattacks, some damage riders, etc to resolve themselves
+RealtimeObjectTimerLaunch((CHARACTER)S_Player_Laezel_58a69333-40bf-8358-1d17-fff240d7fb12, "QUARIS_LA2RDF_DuelWonByAvatar_DelayFinish", 1000);
+
+IF
+ObjectTimerFinished((CHARACTER)S_Player_Laezel_58a69333-40bf-8358-1d17-fff240d7fb12, "QUARIS_LA2RDF_DuelWonByAvatar_DelayFinish")
+THEN
+SetHitpoints(S_Player_Laezel_58a69333-40bf-8358-1d17-fff240d7fb12, 1);
+PROC_QUARIS_LA2RDF_CAMP_Laezel_Romance2_DuelFinished();
 
 PROC
-PROC_CAMP_Laezel_Romance2_DuelFinished()
-AND
-HasActiveStatus(S_Player_Laezel_58a69333-40bf-8358-1d17-fff240d7fb12, "DOWNED", 1)
+PROC_QUARIS_LA2RDF_CAMP_Laezel_Romance2_DuelFinished()
 THEN
-RemoveStatus(S_Player_Laezel_58a69333-40bf-8358-1d17-fff240d7fb12,"DOWNED");
+NOT DB_ORI_Laezel_Romance2_EnableADs(1);
+NOT DB_CombatReact_AD_OnTurn(S_Player_Laezel_58a69333-40bf-8358-1d17-fff240d7fb12, (DIALOGRESOURCE)CAMP_LaezelRomance2_AD_LaezelFirstTurn_2950a8ef-8d2b-83e4-096b-2915af1eabbe, 1);
+NOT DB_CombatReact_AD_AppliedStatusGroup(S_Player_Laezel_58a69333-40bf-8358-1d17-fff240d7fb12, (DIALOGRESOURCE)CAMP_LaezelRomance2_AD_LaezelImmobilized_8f6bade0-fa8f-3ae1-628f-d82e897978cc, "SG_Restrained");
+NOT DB_CombatReact_AD_OnHPPercentage(S_Player_Laezel_58a69333-40bf-8358-1d17-fff240d7fb12, (DIALOGRESOURCE)CAMP_LaezelRomance2_AD_LaezelOnBeingHit_0f7c6bc1-36f5-b1ea-1ae8-7d491a5b9e26, 99);
+NOT DB_CombatReact_AD_OnHPPercentage(S_Player_Laezel_58a69333-40bf-8358-1d17-fff240d7fb12, (DIALOGRESOURCE)CAMP_LaezelRomance2_AD_LaezelOnHalfHealth_b25390ad-f36c-9eda-3638-d8d1cd91ab73, 50);
+
+PROC
+PROC_QUARIS_LA2RDF_CAMP_Laezel_Romance2_DuelFinished()
+THEN
+// This part is different from the vanilla script
+// If Lae'zel is defeated (e.g. downed), then this custom notify-when-ready code
+// will wait until she is not defeated and then notify, instead of failing immediately.
+PROC_QUARIS_LA2RDF_NotifyWhenReadyToMoveOn((CHARACTER)S_Player_Laezel_58a69333-40bf-8358-1d17-fff240d7fb12, "QUARIS_LA2RDF_ORI_Laezel_Romance2_ReadyToStartAfterDuel");
+
+//Restore factions
+PROC
+PROC_QUARIS_LA2RDF_CAMP_Laezel_Romance2_DuelFinished()
+AND
+DB_CAMP_Laezel_Romance2_DuelOngoing(1)
+AND
+DB_ORI_Laezel_Romance2_AvatarOpponent(_Avatar)
+THEN
+RemoveStatus(_Avatar, "ORI_LAEZEL_ROMANCE2_AVATAR_FACTION");
+RemoveStatus(S_Player_Laezel_58a69333-40bf-8358-1d17-fff240d7fb12, "ORI_LAEZEL_ROMANCE2_LAEZEL_FACTION");
+NOT DB_GLO_PartyMembers_BlockReturnToRecruitmentPosition(S_Player_Laezel_58a69333-40bf-8358-1d17-fff240d7fb12);
+
+PROC
+PROC_QUARIS_LA2RDF_CAMP_Laezel_Romance2_DuelFinished()
+AND
+DB_CAMP_Laezel_Romance2_DuelOngoing(1)
+AND
+DB_CAMP_Laezel_Romance2_ReturnToAvatar(_Avatar)
+THEN
+PROC_GLO_PartyMembers_Add((CHARACTER)S_Player_Laezel_58a69333-40bf-8358-1d17-fff240d7fb12, (CHARACTER)_Avatar);
+NOT DB_CAMP_Laezel_Romance2_ReturnToAvatar(_Avatar);
+
+PROC
+PROC_QUARIS_LA2RDF_CAMP_Laezel_Romance2_DuelFinished()
+AND
+DB_CAMP_Laezel_Romance2_DuelOngoing(1)
+AND
+NOT DB_CAMP_Laezel_Romance2_ReturnToAvatar(_)
+THEN
+DB_CAMP_Laezel_Romance2_SendToCampAfterRomanceScene(1);
+
+PROC
+PROC_QUARIS_LA2RDF_CAMP_Laezel_Romance2_DuelFinished()
+AND
+DB_CAMP_Laezel_Romance2_DuelOngoing(1)
+THEN
+NOT DB_CAMP_Laezel_Romance2_DuelOngoing(1);
+
+QRY
+QRY_QUARIS_LA2RDF_ReadyToMoveOn((CHARACTER)S_Player_Laezel_58a69333-40bf-8358-1d17-fff240d7fb12, "QUARIS_LA2RDF_ORI_Laezel_Romance2_ReadyToStartAfterDuel")
+AND
+// This part is different from the vanilla script
+// This DB_Camp_LaezelRomance2(1) check is here in case the ready-to-move-on gets
+// delayed past this night. For example, Lae'zel might die and not be revived until
+// next morning or later. In which case the dialog shouldn't trigger when she is revived.
+DB_Camp_LaezelRomance2(1)
+AND
+DB_ORI_Laezel_Romance2_AvatarOpponent(_Avatar)
+AND
+NOT QRY_StartDialogCustom_Fixed((DIALOGRESOURCE)CAMP_Laezel_ROM_Romance2_AfterDuel_4b526494-b38d-d768-b1db-5f72b758ab15, S_Player_Laezel_58a69333-40bf-8358-1d17-fff240d7fb12, _Avatar, 0, 0, 0, 0)
+THEN
+DB_Dialogs_DatingDialog((DIALOGRESOURCE)CAMP_Laezel_ROM_Romance2_AfterDuel_4b526494-b38d-d768-b1db-5f72b758ab15);
+PROC_CampRelationshipDialog((CHARACTER)S_Player_Laezel_58a69333-40bf-8358-1d17-fff240d7fb12, (DIALOGRESOURCE)CAMP_Laezel_ROM_Romance2_AfterDuel_4b526494-b38d-d768-b1db-5f72b758ab15, 0);
+PROC_Try_CampRelationshipDialog((CHARACTER)S_Player_Laezel_58a69333-40bf-8358-1d17-fff240d7fb12,1);
 EXITSECTION
 
 ENDEXITSECTION
