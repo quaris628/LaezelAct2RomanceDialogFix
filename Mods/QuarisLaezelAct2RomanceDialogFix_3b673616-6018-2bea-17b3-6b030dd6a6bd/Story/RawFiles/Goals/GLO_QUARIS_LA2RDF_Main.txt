@@ -21,27 +21,9 @@ DB_NOOP(1);
 // The below code is a modified copy of vanilla code from GLO_Origin_Laezel_PostEA
 // Nontrivial deviations from vanilla are noted with comments
 
-IF
-HitpointsChanged(_Avatar, _Percentage)
-AND
-DB_ORI_Laezel_Romance2_AvatarOpponent((CHARACTER)_Avatar)
-AND
-DB_CAMP_Laezel_Romance2_DuelOngoing(1)
-AND
-_Percentage <= 20.0
-AND
-QRY_OnlyOnce("QUARIS_LA2RDF_CAMP_Laezel_Romance2_DuelFinished")
-THEN
-// This part is different from the vanilla script
-// This new delay should allow other code to respond to the hitpoint change first,
-// including making the character downed/adding the character to DB_Defeated.
-RealtimeObjectTimerLaunch(_Avatar, "QUARIS_LA2RDF_DuelWonByLaezel_DelayFinish", 100);
-
-IF
-ObjectTimerFinished(_Avatar, "QUARIS_LA2RDF_DuelWonByLaezel_DelayFinish")
-THEN
-SetHitpoints(_Avatar, 1);
-PROC_QUARIS_LA2RDF_CAMP_Laezel_Romance2_DuelFinished();
+// The order of Lae'zel's and the Avatar's HitpointsChanged rules have been swapped from vanilla,
+// so that both Lae'zel and the Avatar being defeated simultaneously is counted as an Avatar win.
+// This situation didn't seem to have any handling in vanilla; the dialog would just not play.
 
 IF
 HitpointsChanged(S_Player_Laezel_58a69333-40bf-8358-1d17-fff240d7fb12, _Percentage)
@@ -64,6 +46,28 @@ IF
 ObjectTimerFinished((CHARACTER)S_Player_Laezel_58a69333-40bf-8358-1d17-fff240d7fb12, "QUARIS_LA2RDF_DuelWonByAvatar_DelayFinish")
 THEN
 SetHitpoints(S_Player_Laezel_58a69333-40bf-8358-1d17-fff240d7fb12, 1);
+PROC_QUARIS_LA2RDF_CAMP_Laezel_Romance2_DuelFinished();
+
+IF
+HitpointsChanged(_Avatar, _Percentage)
+AND
+DB_ORI_Laezel_Romance2_AvatarOpponent((CHARACTER)_Avatar)
+AND
+DB_CAMP_Laezel_Romance2_DuelOngoing(1)
+AND
+_Percentage <= 20.0
+AND
+QRY_OnlyOnce("QUARIS_LA2RDF_CAMP_Laezel_Romance2_DuelFinished")
+THEN
+// This part is different from the vanilla script
+// This new delay should allow other code to respond to the hitpoint change first,
+// including making the character downed/adding the character to DB_Defeated.
+RealtimeObjectTimerLaunch(_Avatar, "QUARIS_LA2RDF_DuelWonByLaezel_DelayFinish", 100);
+
+IF
+ObjectTimerFinished(_Avatar, "QUARIS_LA2RDF_DuelWonByLaezel_DelayFinish")
+THEN
+SetHitpoints(_Avatar, 1);
 PROC_QUARIS_LA2RDF_CAMP_Laezel_Romance2_DuelFinished();
 
 PROC
