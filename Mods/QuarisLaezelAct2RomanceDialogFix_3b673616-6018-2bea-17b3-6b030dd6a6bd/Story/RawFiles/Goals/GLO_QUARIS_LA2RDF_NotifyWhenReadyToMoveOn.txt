@@ -54,12 +54,21 @@ QRY_QUARIS_LA2RDF_ReadyToMoveOn(_NPC, _Identifier)
 THEN
 DB_NOOP(1);
 
+// new query; not in vanilla
 QRY
 QRY_QUARIS_LA2RDF_ReadyToMoveOn((CHARACTER)_NPC,(STRING)_Identifier)
 THEN
 DB_NOOP(1);
 
 //END_REGION
+
+// new query; not in vanilla
+QRY
+QRY_QUARIS_LA2RDF_IsWaitingToMoveOn((CHARACTER)_Character, (STRING)_Identifier)
+AND
+DB_QUARIS_LA2RDF_NotifyWhenReadyToMoveOn(_NPC, _Identifier)
+THEN
+DB_NOOP(1);
 EXITSECTION
 
 ENDEXITSECTION

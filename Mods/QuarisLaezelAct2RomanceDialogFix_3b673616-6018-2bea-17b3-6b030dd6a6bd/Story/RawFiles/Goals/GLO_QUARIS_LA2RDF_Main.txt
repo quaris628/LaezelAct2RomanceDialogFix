@@ -1,7 +1,7 @@
 Version 1
 SubGoalCombiner SGC_AND
 INITSECTION
-
+DB_QUARIS_LA2RDF_IsReadyToMoveOn((CHARACTER)NULL_00000000-0000-0000-0000-000000000000);
 KBSECTION
 // This script changes how Lae'zel's act 2 romance duel ends,
 // to try to ensure that her end-of-duel dialog is not skipped.
@@ -71,11 +71,15 @@ NOT DB_CombatReact_AD_OnHPPercentage(S_Player_Laezel_58a69333-40bf-8358-1d17-fff
 
 PROC
 PROC_QUARIS_LA2RDF_CAMP_Laezel_Romance2_DuelFinished()
-THEN
 // This part is different from the vanilla script
+AND
+DB_ORI_Laezel_Romance2_AvatarOpponent(_Avatar)
+THEN
 // If Lae'zel is defeated (e.g. downed), then this custom notify-when-ready code
 // will wait until she is not defeated and then notify, instead of failing immediately.
 PROC_QUARIS_LA2RDF_NotifyWhenReadyToMoveOn((CHARACTER)S_Player_Laezel_58a69333-40bf-8358-1d17-fff240d7fb12, "QUARIS_LA2RDF_ORI_Laezel_Romance2_ReadyToStartAfterDuel");
+// Also wait until the avatar is ready to move on, instead of just waiting for Lae'zel
+PROC_QUARIS_LA2RDF_NotifyWhenReadyToMoveOn(_Avatar, "QUARIS_LA2RDF_ORI_Laezel_Romance2_ReadyToStartAfterDuel");
 
 //Restore factions
 PROC
@@ -115,14 +119,49 @@ DB_CAMP_Laezel_Romance2_DuelOngoing(1)
 THEN
 NOT DB_CAMP_Laezel_Romance2_DuelOngoing(1);
 
+// All of the below code is very different from the vanilla script
+
 QRY
 QRY_QUARIS_LA2RDF_ReadyToMoveOn((CHARACTER)S_Player_Laezel_58a69333-40bf-8358-1d17-fff240d7fb12, "QUARIS_LA2RDF_ORI_Laezel_Romance2_ReadyToStartAfterDuel")
 AND
-// This part is different from the vanilla script
 // This DB_Camp_LaezelRomance2(1) check is here in case the ready-to-move-on gets
 // delayed past this night. For example, Lae'zel might die and not be revived until
 // next morning or later. In which case the dialog shouldn't trigger when she is revived.
 DB_Camp_LaezelRomance2(1)
+THEN
+DB_QUARIS_LA2RDF_IsReadyToMoveOn((CHARACTER)S_Player_Laezel_58a69333-40bf-8358-1d17-fff240d7fb12);
+
+QRY
+QRY_QUARIS_LA2RDF_ReadyToMoveOn((CHARACTER)_Avatar, "QUARIS_LA2RDF_ORI_Laezel_Romance2_ReadyToStartAfterDuel")
+AND
+// This DB_Camp_LaezelRomance2(1) check is here in case the ready-to-move-on gets
+// delayed past this night. For example, Lae'zel might die and not be revived until
+// next morning or later. In which case the dialog shouldn't trigger when she is revived.
+DB_Camp_LaezelRomance2(1)
+AND
+DB_ORI_Laezel_Romance2_AvatarOpponent(_Avatar)
+THEN
+DB_QUARIS_LA2RDF_IsReadyToMoveOn(_Avatar);
+
+QRY
+QRY_QUARIS_LA2RDF_ReadyToMoveOn((CHARACTER)_, "QUARIS_LA2RDF_ORI_Laezel_Romance2_ReadyToStartAfterDuel")
+AND
+NOT DB_Camp_LaezelRomance2(1)
+THEN
+PROC_QUARIS_LA2RDF_ClearIsReadyToMoveOn();
+
+IF
+DB_QUARIS_LA2RDF_IsReadyToMoveOn((CHARACTER)S_Player_Laezel_58a69333-40bf-8358-1d17-fff240d7fb12)
+AND
+DB_ORI_Laezel_Romance2_AvatarOpponent(_Avatar)
+AND
+DB_QUARIS_LA2RDF_IsReadyToMoveOn(_Avatar)
+THEN
+PROC_QUARIS_LA2RDF_ClearIsReadyToMoveOn();
+PROC_QUARIS_LA2RDF_StartEndOfDuelDialog();
+
+PROC
+PROC_QUARIS_LA2RDF_StartEndOfDuelDialog()
 AND
 DB_ORI_Laezel_Romance2_AvatarOpponent(_Avatar)
 AND
@@ -131,6 +170,13 @@ THEN
 DB_Dialogs_DatingDialog((DIALOGRESOURCE)CAMP_Laezel_ROM_Romance2_AfterDuel_4b526494-b38d-d768-b1db-5f72b758ab15);
 PROC_CampRelationshipDialog((CHARACTER)S_Player_Laezel_58a69333-40bf-8358-1d17-fff240d7fb12, (DIALOGRESOURCE)CAMP_Laezel_ROM_Romance2_AfterDuel_4b526494-b38d-d768-b1db-5f72b758ab15, 0);
 PROC_Try_CampRelationshipDialog((CHARACTER)S_Player_Laezel_58a69333-40bf-8358-1d17-fff240d7fb12,1);
+
+PROC
+PROC_QUARIS_LA2RDF_ClearIsReadyToMoveOn()
+AND
+DB_QUARIS_LA2RDF_IsReadyToMoveOn(_Character)
+THEN
+NOT DB_QUARIS_LA2RDF_IsReadyToMoveOn(_Character);
 EXITSECTION
 
 ENDEXITSECTION
