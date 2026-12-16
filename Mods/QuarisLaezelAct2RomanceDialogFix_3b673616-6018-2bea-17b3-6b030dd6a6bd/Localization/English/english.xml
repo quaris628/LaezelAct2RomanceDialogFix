@@ -1,6 +1,0 @@
-<?xml version="1.0"?>
-<contentList xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
-  <content contentuid="hafa9874dg635eg157ag0520g89e71c0d22ae" version="1">PROC_ReadyToMoveOn_Failed</content>
-  <content contentuid="hf2c0fc61g302eg5aa5g0203gc9593b4613d6" version="1">PROC_StateCleared_Defeated</content>
-  <content contentuid="h39f61734gdd54gc514gb424gb24185c15e05" version="1">WentOnStage</content>
-</contentList>
