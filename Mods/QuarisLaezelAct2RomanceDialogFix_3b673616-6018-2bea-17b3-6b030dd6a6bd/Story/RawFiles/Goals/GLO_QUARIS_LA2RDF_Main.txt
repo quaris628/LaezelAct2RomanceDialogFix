@@ -2,6 +2,10 @@ Version 1
 SubGoalCombiner SGC_AND
 INITSECTION
 DB_QUARIS_LA2RDF_IsReadyToMoveOn((CHARACTER)NULL_00000000-0000-0000-0000-000000000000);
+// This is intended as a fallback just in case Lae'zel or the Avatar somehow are downed or dead
+// when the dialog starts, or become downed or dead during the dialog.
+// Normally, the dialog shouldn't start until both Lae'zel and the Avatar are not downed or dead.
+DB_DialogStarted_IgnoreStopConditions((DIALOGRESOURCE)CAMP_Laezel_ROM_Romance2_AfterDuel_4b526494-b38d-d768-b1db-5f72b758ab15);
 KBSECTION
 // This script changes how Lae'zel's act 2 romance duel ends,
 // to try to ensure that her end-of-duel dialog is not skipped.
