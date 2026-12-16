@@ -18,7 +18,7 @@
                     </children>
                 </node>
                 <node id="ModuleInfo">
-                    <attribute id="Author" type="LSString" value=""/>
+                    <attribute id="Author" type="LSString" value="Quaris"/>
                     <attribute id="CharacterCreationLevelName" type="FixedString" value=""/>
                     <attribute id="Description" type="LSString" value="Fixes some dialog in Lae&apos;zel&apos;s act 2 romance scene not playing when it should."/>
                     <attribute id="FileSize" type="uint64" value="20283362"/>
@@ -26,7 +26,7 @@
                     <attribute id="LobbyLevelName" type="FixedString" value=""/>
                     <attribute id="MD5" type="LSString" value="c0a8f3412870277331306e0719fc6f77"/>
                     <attribute id="MenuLevelName" type="FixedString" value=""/>
-                    <attribute id="Name" type="LSString" value="QuarisLaezelAct2RomanceDialogFix"/>
+                    <attribute id="Name" type="LSString" value="Laezel Act 2 Romance Dialog Fix"/>
                     <attribute id="NumPlayers" type="uint8" value="4"/>
                     <attribute id="PhotoBooth" type="FixedString" value=""/>
                     <attribute id="PublishHandle" type="uint64" value="0"/>
