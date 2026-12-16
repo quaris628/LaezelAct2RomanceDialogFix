@@ -1,7 +1,6 @@
 Version 1
 SubGoalCombiner SGC_AND
 INITSECTION
-DB_QUARIS_LA2RDF_IsReadyToMoveOn((CHARACTER)NULL_00000000-0000-0000-0000-000000000000);
 // This is intended as a fallback just in case Lae'zel or the Avatar somehow are downed or dead
 // when the dialog starts, or become downed or dead during the dialog.
 // Normally, the dialog shouldn't start until both Lae'zel and the Avatar are not downed or dead.
@@ -87,9 +86,9 @@ DB_ORI_Laezel_Romance2_AvatarOpponent(_Avatar)
 THEN
 // If Lae'zel is defeated (e.g. downed), then this custom notify-when-ready code
 // will wait until she is not defeated and then notify, instead of failing immediately.
-PROC_QUARIS_LA2RDF_NotifyWhenReadyToMoveOn((CHARACTER)S_Player_Laezel_58a69333-40bf-8358-1d17-fff240d7fb12, "QUARIS_LA2RDF_ORI_Laezel_Romance2_ReadyToStartAfterDuel");
+PROC_QUARIS_LA2RDF_NotifyWhenReadyToMoveOn((CHARACTER)S_Player_Laezel_58a69333-40bf-8358-1d17-fff240d7fb12);
 // Also wait until the avatar is ready to move on, instead of just waiting for Lae'zel
-PROC_QUARIS_LA2RDF_NotifyWhenReadyToMoveOn(_Avatar, "QUARIS_LA2RDF_ORI_Laezel_Romance2_ReadyToStartAfterDuel");
+PROC_QUARIS_LA2RDF_NotifyWhenReadyToMoveOn(_Avatar);
 
 //Restore factions
 PROC
@@ -131,43 +130,53 @@ NOT DB_CAMP_Laezel_Romance2_DuelOngoing(1);
 
 // All of the below code is very different from the vanilla script
 
-QRY
-QRY_QUARIS_LA2RDF_ReadyToMoveOn((CHARACTER)S_Player_Laezel_58a69333-40bf-8358-1d17-fff240d7fb12, "QUARIS_LA2RDF_ORI_Laezel_Romance2_ReadyToStartAfterDuel")
-AND
-// This DB_Camp_LaezelRomance2(1) check is here in case the ready-to-move-on gets
-// delayed past this night. For example, Lae'zel might die and not be revived until
-// next morning or later. In which case the dialog shouldn't trigger when she is revived.
-DB_Camp_LaezelRomance2(1)
-THEN
-DB_QUARIS_LA2RDF_IsReadyToMoveOn((CHARACTER)S_Player_Laezel_58a69333-40bf-8358-1d17-fff240d7fb12);
+// Vanilla doesn't handle both the avatar and lae'zel being downed or dead
+// (or otherwise not ready to start the dialog).
+// This code should trigger the dialog whenever both of them are ready.
+// But it shouldn't trigger after the night is over, i.e. if NOT DB_Camp_LaezelRomance2(1)
 
 QRY
-QRY_QUARIS_LA2RDF_ReadyToMoveOn((CHARACTER)_Avatar, "QUARIS_LA2RDF_ORI_Laezel_Romance2_ReadyToStartAfterDuel")
+QRY_QUARIS_LA2RDF_ReadyToMoveOn((CHARACTER)S_Player_Laezel_58a69333-40bf-8358-1d17-fff240d7fb12)
 AND
-// This DB_Camp_LaezelRomance2(1) check is here in case the ready-to-move-on gets
-// delayed past this night. For example, Lae'zel might die and not be revived until
-// next morning or later. In which case the dialog shouldn't trigger when she is revived.
 DB_Camp_LaezelRomance2(1)
 AND
 DB_ORI_Laezel_Romance2_AvatarOpponent(_Avatar)
+AND
+NOT QRY_QUARIS_LA2RDF_IsReadyToMoveOn(_Avatar)
 THEN
-DB_QUARIS_LA2RDF_IsReadyToMoveOn(_Avatar);
+PROC_QUARIS_LA2RDF_NotifyWhenReadyToMoveOn(_Avatar);
 
 QRY
-QRY_QUARIS_LA2RDF_ReadyToMoveOn((CHARACTER)_, "QUARIS_LA2RDF_ORI_Laezel_Romance2_ReadyToStartAfterDuel")
+QRY_QUARIS_LA2RDF_ReadyToMoveOn((CHARACTER)_Avatar)
 AND
-NOT DB_Camp_LaezelRomance2(1)
-THEN
-PROC_QUARIS_LA2RDF_ClearIsReadyToMoveOn();
-
-IF
-DB_QUARIS_LA2RDF_IsReadyToMoveOn((CHARACTER)S_Player_Laezel_58a69333-40bf-8358-1d17-fff240d7fb12)
+DB_Camp_LaezelRomance2(1)
 AND
 DB_ORI_Laezel_Romance2_AvatarOpponent(_Avatar)
 AND
-DB_QUARIS_LA2RDF_IsReadyToMoveOn(_Avatar)
+NOT QRY_QUARIS_LA2RDF_IsReadyToMoveOn((CHARACTER)S_Player_Laezel_58a69333-40bf-8358-1d17-fff240d7fb12)
 THEN
-PROC_QUARIS_LA2RDF_ClearIsReadyToMoveOn();
+PROC_QUARIS_LA2RDF_NotifyWhenReadyToMoveOn((CHARACTER)S_Player_Laezel_58a69333-40bf-8358-1d17-fff240d7fb12);
+
+QRY
+QRY_QUARIS_LA2RDF_ReadyToMoveOn((CHARACTER)S_Player_Laezel_58a69333-40bf-8358-1d17-fff240d7fb12)
+AND
+DB_Camp_LaezelRomance2(1)
+AND
+DB_ORI_Laezel_Romance2_AvatarOpponent(_Avatar)
+AND
+QRY_QUARIS_LA2RDF_IsReadyToMoveOn(_Avatar)
+THEN
+PROC_QUARIS_LA2RDF_StartEndOfDuelDialog();
+
+QRY
+QRY_QUARIS_LA2RDF_ReadyToMoveOn((CHARACTER)_Avatar)
+AND
+DB_Camp_LaezelRomance2(1)
+AND
+DB_ORI_Laezel_Romance2_AvatarOpponent(_Avatar)
+AND
+QRY_QUARIS_LA2RDF_IsReadyToMoveOn((CHARACTER)S_Player_Laezel_58a69333-40bf-8358-1d17-fff240d7fb12)
+THEN
 PROC_QUARIS_LA2RDF_StartEndOfDuelDialog();
 
 PROC
@@ -180,13 +189,6 @@ THEN
 DB_Dialogs_DatingDialog((DIALOGRESOURCE)CAMP_Laezel_ROM_Romance2_AfterDuel_4b526494-b38d-d768-b1db-5f72b758ab15);
 PROC_CampRelationshipDialog((CHARACTER)S_Player_Laezel_58a69333-40bf-8358-1d17-fff240d7fb12, (DIALOGRESOURCE)CAMP_Laezel_ROM_Romance2_AfterDuel_4b526494-b38d-d768-b1db-5f72b758ab15, 0);
 PROC_Try_CampRelationshipDialog((CHARACTER)S_Player_Laezel_58a69333-40bf-8358-1d17-fff240d7fb12,1);
-
-PROC
-PROC_QUARIS_LA2RDF_ClearIsReadyToMoveOn()
-AND
-DB_QUARIS_LA2RDF_IsReadyToMoveOn(_Character)
-THEN
-NOT DB_QUARIS_LA2RDF_IsReadyToMoveOn(_Character);
 EXITSECTION
 
 ENDEXITSECTION

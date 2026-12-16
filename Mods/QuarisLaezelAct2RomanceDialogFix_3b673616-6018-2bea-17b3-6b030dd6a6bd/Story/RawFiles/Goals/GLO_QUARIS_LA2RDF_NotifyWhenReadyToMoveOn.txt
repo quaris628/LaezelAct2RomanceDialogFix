@@ -1,15 +1,17 @@
 Version 1
 SubGoalCombiner SGC_AND
 INITSECTION
-DB_QUARIS_LA2RDF_NotifyWhenReadyToMoveOn((CHARACTER)NULL_00000000-0000-0000-0000-000000000000, "");
+DB_QUARIS_LA2RDF_NotifyWhenReadyToMoveOn((CHARACTER)NULL_00000000-0000-0000-0000-000000000000);
 KBSECTION
 // This is a modified copy of vanilla code from _Greevers_Little_Helpers
 
-// This notify-when-ready-to-move-on code is the same as vanilla except that
-// it does not immediately fail if the character is defeated or off-stage;
-// instead, it waits until the character is no longer defeated or off-stage.
-// Also, the ready-to-move-on "event" has been changed to a query instead
-// of a procedure, since it didn't seem to trigger correctly as a procedure.
+// Nontrivial modifications from vanilla include...
+// - It does not immediately fail if the character is defeated or off-stage;
+//   instead, it waits until the character is no longer defeated or off-stage.
+// - It doesn't require a string identifier.
+// - The ready-to-move-on "event" has been changed to a query instead of a
+//   procedure, since it didn't seem to trigger correctly as a procedure.
+// - A QRY_QUARIS_LA2RDF_IsReadyToMoveOn has been added.
 
 //REGION Notify when ready to move on: not in or entering any state that requires the NPC to stay where they are right now
 // Notifies when none of the following hold anymore:
@@ -19,12 +21,12 @@ KBSECTION
 //   - reacting to a non-background disturbance
 //   - polymorphed by a player (as opposed to e.g. wildshaped or disguised)
 PROC
-PROC_QUARIS_LA2RDF_NotifyWhenReadyToMoveOn((CHARACTER)_NPC,(STRING)_Identifier)
+PROC_QUARIS_LA2RDF_NotifyWhenReadyToMoveOn((CHARACTER)_NPC)
 THEN
-DB_QUARIS_LA2RDF_NotifyWhenReadyToMoveOn(_NPC,_Identifier);
+DB_QUARIS_LA2RDF_NotifyWhenReadyToMoveOn(_NPC);
 
 IF
-DB_QUARIS_LA2RDF_NotifyWhenReadyToMoveOn(_NPC,_Identifier)
+DB_QUARIS_LA2RDF_NotifyWhenReadyToMoveOn(_NPC)
 AND
 NOT DB_Is_HandlingDisturbance(_NPC,0)
 AND
@@ -42,21 +44,21 @@ NOT DB_Offstage(_NPC)
 AND
 IsInCombat(_NPC, 0) //To address SwitchedCombat causing the execution to fire because DB_Is_InCombat is cleared before being set to the new combat guid.
 THEN
-NOT DB_QUARIS_LA2RDF_NotifyWhenReadyToMoveOn(_NPC,_Identifier);
-PROC_QUARIS_LA2RDF_ReadyToMoveOn(_NPC,_Identifier);
+NOT DB_QUARIS_LA2RDF_NotifyWhenReadyToMoveOn(_NPC);
+PROC_QUARIS_LA2RDF_ReadyToMoveOn(_NPC);
 
 // NEVER trigger PROC_ReadyToMoveOn_Failed
 
 PROC
-PROC_QUARIS_LA2RDF_ReadyToMoveOn((CHARACTER)_NPC,(STRING)_Identifier)
+PROC_QUARIS_LA2RDF_ReadyToMoveOn((CHARACTER)_NPC)
 AND
-QRY_QUARIS_LA2RDF_ReadyToMoveOn(_NPC, _Identifier)
+QRY_QUARIS_LA2RDF_ReadyToMoveOn(_NPC)
 THEN
 DB_NOOP(1);
 
 // new query; not in vanilla
 QRY
-QRY_QUARIS_LA2RDF_ReadyToMoveOn((CHARACTER)_NPC,(STRING)_Identifier)
+QRY_QUARIS_LA2RDF_ReadyToMoveOn((CHARACTER)_NPC)
 THEN
 DB_NOOP(1);
 
@@ -64,9 +66,23 @@ DB_NOOP(1);
 
 // new query; not in vanilla
 QRY
-QRY_QUARIS_LA2RDF_IsWaitingToMoveOn((CHARACTER)_Character, (STRING)_Identifier)
+QRY_QUARIS_LA2RDF_IsReadyToMoveOn((CHARACTER)_NPC)
 AND
-DB_QUARIS_LA2RDF_NotifyWhenReadyToMoveOn(_NPC, _Identifier)
+NOT DB_Is_HandlingDisturbance(_NPC,0)
+AND
+NOT DB_CantMove(_NPC)
+AND
+NOT DB_Is_InCombat(_NPC,_)
+AND
+NOT DB_EnterCombatRequested(_NPC)
+AND
+NOT DB_Is_PolymorphedByPlayer(_NPC)
+AND
+NOT DB_Defeated(_NPC)
+AND
+NOT DB_Offstage(_NPC)
+AND
+IsInCombat(_NPC, 0) //To address SwitchedCombat causing the execution to fire because DB_Is_InCombat is cleared before being set to the new combat guid.
 THEN
 DB_NOOP(1);
 EXITSECTION
