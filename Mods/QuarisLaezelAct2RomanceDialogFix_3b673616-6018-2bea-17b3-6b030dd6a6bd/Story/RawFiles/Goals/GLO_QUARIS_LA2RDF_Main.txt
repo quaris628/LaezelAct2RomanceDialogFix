@@ -8,7 +8,7 @@ KBSECTION
 
 // This prevents the vanilla duel-finished code from running
 IF
-DB_Camp_LaezelRomance2(1)
+DB_CAMP_Laezel_Romance2_DuelOngoing(1)
 AND
 QRY_OnlyOnce("CAMP_Laezel_Romance2_DuelFinished")
 THEN
